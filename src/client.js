@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { connect } from "node:net";
 import { dirname, join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const brokerPath = join(dirname(fileURLToPath(import.meta.url)), "broker.js");
@@ -51,14 +52,14 @@ export async function ensureBroker(sessionId, cwd) {
     }).unref();
   }
   const deadline = Date.now() + STARTUP_TIMEOUT_MS;
-  for (;;) {
+  while (true) {
     try {
       return await request(sessionId, { op: "ping" });
     } catch (error) {
       if (Date.now() > deadline) {
         throw error;
       }
-      await new Promise((r) => setTimeout(r, 100));
+      await setTimeout(100);
     }
   }
 }
