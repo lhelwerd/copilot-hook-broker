@@ -1,0 +1,39 @@
+{
+  "name": "@lhelwerda/copilot-hook-broker",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Per-session broker that keeps LSP and MCP servers running for Copilot CLI hooks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lhelwerd/copilot-hook-broker.git"
+  },
+  "bugs": "https://github.com/lhelwerd/copilot-hook-broker/issues",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Leon Helwerda <leon.helwerda@gmail.com>",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=tap --test-reporter=junit --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=junit$RUN_ID.xml --test-reporter-destination=lcov$RUN_ID.info tests/*.test.mjs"
+  },
+  "files": [
+    "src/*.js",
+    "hooks/*.js",
+    "hooks.json",
+    "schemas/*.json"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "jsonc-parser": "^3.3.1",
+    "vscode-jsonrpc": "^10.0.2"
+  },
+  "devDependencies": {
+    "@release-it/conventional-changelog": "^12.0.2",
+    "release-it": "^21.3.0",
+    "yaml-language-server": "^2.0.0"
+  }
+}

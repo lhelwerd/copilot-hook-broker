@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run coverage
+        env:
+          RUN_ID: "node-${{ matrix.node-version }}"
+      - name: Coveralls upload
+        uses: coverallsapp/github-action@v2.3.8
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+          flag-name: "node-${{ matrix.node-version }}"
+          parallel: true
+          format: lcov
+          files: lcov*.info
+      - name: Archive coverage results
+        uses: actions/upload-artifact@v7.0.2
+        if: "${{ always() }}"
+        with:
+          name: "coverage-${{ matrix.node-version }}"
+          path: |
+            junit*.xml
+            lcov*.info
+
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close parallel Coveralls build
+        uses: coverallsapp/github-action@v2.3.8
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+          parallel-finished: true
+
+  release-dry-run:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Make the merge commit have a symbolic ref
+        run: git symbolic-ref HEAD refs/remotes/pull/${{ github.event.pull_request.number }}/merge
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: >-
+          npx release-it --ci --dry-run
+          --no-git.requireBranch
+          --no-git.requireUpstream
+          --no-git.requireCleanWorkingDir
+          --github.skipChecks
+      - name: Determine release version
+        id: release
+        run: |
+          version="$(npx release-it --ci --release-version \
+            --no-git.requireBranch \
+            --no-git.requireUpstream \
+            --no-git.requireCleanWorkingDir \
+            --github.skipChecks)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+  # Shows the outcome of the dry run in the PR checks list through its name
+  release-dry-run-version:
+    needs: release-dry-run
+    name: >-
+      ${{ needs.release-dry-run.outputs.version
+      && format('Merging would release: v{0}', needs.release-dry-run.outputs.version)
+      || 'Merging does not release' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"

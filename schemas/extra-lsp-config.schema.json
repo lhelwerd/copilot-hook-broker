@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "copilot-hook-broker extra-lsp-config.json",
+  "description": "Broker-only language server fields in ~/.copilot/extra-lsp-config.json, merged field by field over the Copilot CLI's lsp-config.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "lspServers": {
+      "type": "object",
+      "description": "Language servers keyed by name; a name also in lsp-config.json extends that server.",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/server"
+      }
+    }
+  },
+  "$defs": {
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "type": "boolean",
+          "description": "Turns the server off (true) or back on (false) for the broker."
+        },
+        "rootMarkers": {
+          "type": "array",
+          "description": "Files or directories whose nearest parent directory becomes the server root; defaults to [\".git\"].",
+          "items": {
+            "type": "string"
+          }
+        },
+        "settings": {
+          "type": "object",
+          "description": "Settings sent after initialization and used to answer workspace/configuration by dotted section."
+        },
+        "command": {
+          "type": "string",
+          "description": "Command used to start the server."
+        },
+        "args": {
+          "type": "array",
+          "description": "Arguments for command; ignored with bash.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bash": {
+          "type": "string",
+          "description": "Bash script run instead of command."
+        },
+        "cwd": {
+          "type": "string",
+          "description": "Working directory for the server; defaults to the server root."
+        },
+        "fileExtensions": {
+          "type": "object",
+          "description": "Map of file extension to LSP language ID.",
+          "propertyNames": {
+            "pattern": "^\\."
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "env": {
+          "type": "object",
+          "description": "Extra environment variables for the server.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "initializationOptions": {
+          "description": "Options sent to the server on startup."
+        }
+      }
+    }
+  }
+}

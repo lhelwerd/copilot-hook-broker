@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "node \"$COPILOT_HOOK_DIR/hooks/post-tool-use.js\"",
+        "matcher": "edit|create"
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "node \"$COPILOT_HOOK_DIR/hooks/session-end.js\""
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Release
+dist/
+*.tgz
+
+# Test
+junit*.xml
+lcov*.info
+
+# Local planning notes
+.idea/
